@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora ICMS Substituição Entrada Interestadual · Ceará · Decreto 32.900/2018</title>
+  <!-- Fonte moderna Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & VARIÁVEIS ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f1f5f9 0%, #e6edf5 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding: 1.5rem;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Variáveis modernas — substituem as originais */
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f8fafc;
+      --color-background-info: #eef2ff;
+      --color-background-warning: #fffbeb;
+      --color-background-danger: #fef2f2;
+      
+      --color-text-primary: #0f172a;
+      --color-text-secondary: #475569;
+      --color-text-info: #1e3a8a;
+      --color-text-warning: #92400e;
+      --color-text-danger: #991b1b;
+      
+      --color-border-primary: #cbd5e1;
+      --color-border-secondary: #e2e8f0;
+      --color-border-tertiary: #eef2f6;
+      
+      --border-radius-sm: 8px;
+      --border-radius-md: 10px;
+      --border-radius-lg: 16px;
+      
+      --shadow-sm: 0 4px 6px -2px rgba(0, 0, 0, 0.03), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 12px 20px -8px rgba(0, 0, 0, 0.06), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
+      --shadow-lg: 0 20px 30px -12px rgba(0, 0, 0, 0.08);
+      
+      --transition: all 0.18s ease;
+    }
+
+    /* ===== LAYOUT ===== */
+    .w {
+      padding: 0.5rem 0;
+      max-width: 880px;
+      width: 100%;
+    }
+
+    .sec {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.75rem 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(2px);
+      transition: var(--transition);
+    }
+
+    .sec:hover {
+      box-shadow: var(--shadow-lg);
+      border-color: #d9e2ef;
+    }
+
+    .stitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .stitle::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 14px;
+      background: #3b82f6;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+
+    /* Grids */
+    .g2, .g3, .g4 {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .g2 { grid-template-columns: 1fr 1fr; }
+    .g3 { grid-template-columns: 1fr 1fr 1fr; }
+    .g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+    /* Campos */
+    .f {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .f label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .f input, .f select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      background: var(--color-background-secondary);
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 450;
+      transition: var(--transition);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+    }
+
+    .f input:hover, .f select:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    .f input:focus, .f select:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08), inset 0 1px 2px transparent;
+    }
+
+    /* Botão principal */
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      background: #0f172a;
+      color: white;
+      border: none;
+      border-radius: var(--border-radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      box-shadow: 0 4px 8px -2px rgba(15, 23, 42, 0.2);
+      transition: var(--transition);
+      margin-top: 0.5rem;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 14px -4px rgba(15, 23, 42, 0.25);
+      opacity: 1;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 4px -1px rgba(0,0,0,0.1);
+    }
+
+    /* Cards de métricas */
+    .metric {
+      background: var(--color-background-secondary);
+      border-radius: var(--border-radius-md);
+      padding: 1.2rem 1rem;
+      border: 1px solid var(--color-border-tertiary);
+      transition: var(--transition);
+    }
+
+    .metric:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .metric .ml {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    .metric .mv {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .mv.red    { color: #b91c1c; }
+    .mv.green  { color: #0b6b4f; }
+    .mv.blue   { color: #1d4ed8; }
+
+    .rgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.8rem;
+    }
+
+    /* Tabela detalhada */
+    .dtbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--color-background-secondary);
+      border-radius: var(--border-radius-md);
+      overflow: hidden;
+      border: 1px solid var(--color-border-tertiary);
+    }
+
+    .dtbl td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--color-border-tertiary);
+      color: var(--color-text-primary);
+      font-weight: 450;
+    }
+
+    .dtbl tr:last-child td {
+      border-bottom: none;
+      font-weight: 600;
+      background: #f1f5f9;
+    }
+
+    .dtbl td:last-child {
+      text-align: right;
+      font-feature-settings: "tnum";
+    }
+
+    .dtbl .muted {
+      color: var(--color-text-secondary);
+      font-weight: 400;
+    }
+
+    /* Alertas estilizados */
+    .alert {
+      font-size: 13px;
+      padding: 14px 16px;
+      border-radius: var(--border-radius-md);
+      border-left: 5px solid;
+      margin-top: 18px;
+      line-height: 1.5;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .alert::before {
+      content: "ℹ️";
+      font-size: 16px;
+      opacity: 0.8;
+    }
+
+    .alert.info {
+      background: #f0f9ff;
+      color: #075985;
+      border-color: #0284c7;
+    }
+    .alert.info::before { content: "ⓘ"; }
+
+    .alert.warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #d97706;
+    }
+    .alert.warn::before { content: "⚠️"; }
+
+    .alert.danger {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #dc2626;
+    }
+    .alert.danger::before { content: "⛔"; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 30px;
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    hr {
+      border: none;
+      border-top: 1.5px solid var(--color-border-tertiary);
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* responsivo */
+    @media (max-width: 640px) {
+      body { padding: 0.75rem; }
+      .sec { padding: 1.5rem; }
+      .g3 { grid-template-columns: 1fr; }
+      .g2 { grid-template-columns: 1fr; }
+      .rgrid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="w">
+  <div class="sec">
+    <div class="stitle">dados da nota fiscal</div>
+    <div class="g3">
+      <div class="f">
+        <label>Tipo de contribuinte (destinatário CE)</label>
+        <select id="tipo">
+          <option value="atacadista">Atacadista – Anexo I</option>
+          <option value="varejista">Varejista – Anexo II</option>
+        </select>
+      </div>
+      <div class="f">
+        <label>UF / região de origem</label>
+        <select id="origem">
+          <option value="ce">Próprio Estado / Exterior do País</option>
+          <option value="nne">Norte, Nordeste, Centro-Oeste e ES</option>
+          <option value="ss">Sul e Sudeste (exceto ES)</option>
+        </select>
+      </div>
+      <div class="f">
+        <label>Tipo de mercadoria (carga tributária)</label>
+        <select id="mercadoria">
+          <option value="7">7% – Cesta básica</option>
+          <option value="972">9,72% – Álcool/gel antisséptico ≤1L</option>
+          <option value="12">12% – Cesta básica</option>
+          <option value="20" selected>20% – Geral (eletros, móveis, etc.)</option>
+          <option value="25">25% – Álcool não antisséptico ≤1L</option>
+          <option value="28">28% – Alíquota 28%</option>
+        </select>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="f">
+        <label>Remetente é Simples Nacional?</label>
+        <select id="simples">
+          <option value="nao">Não</option>
+          <option value="sim">Sim</option>
+        </select>
+      </div>
+      <div class="f">
+        <label>Destinatário é Simples Nacional?</label>
+        <select id="dest_simples">
+          <option value="nao" selected>Não (MVA 40%)</option>
+          <option value="sim">Sim (MVA 27%)</option>
+        </select>
+      </div>
+      <div class="f">
+        <label>Produto importado (Res. Senado 13/2012)?</label>
+        <select id="importado">
+          <option value="nao">Não</option>
+          <option value="sim">Sim – alíquota 4%</option>
+        </select>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="f">
+        <label>FECOP aplicável?</label>
+        <select id="fecop">
+          <option value="nao">Não</option>
+          <option value="sim">Sim (arts. eletrônicos, móveis, etc.)</option>
+        </select>
+      </div>
+      <!-- espaçador apenas para manter alinhamento -->
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="stitle">valores da nota fiscal</div>
+    <div class="g3">
+      <div class="f"><label>Valor dos produtos (R$)</label><input type="number" id="vprod" value="10000" min="0" step="0.01"/></div>
+      <div class="f"><label>IPI (R$)</label><input type="number" id="vipi" value="0" min="0" step="0.01"/></div>
+      <div class="f"><label>Frete (R$)</label><input type="number" id="vfrete" value="0" min="0" step="0.01"/></div>
+    </div>
+    <div class="g3">
+      <div class="f"><label>Seguro (R$)</label><input type="number" id="vseguro" value="0" min="0" step="0.01"/></div>
+      <div class="f"><label>Outros encargos (R$)</label><input type="number" id="voutros" value="0" min="0" step="0.01"/></div>
+      <div class="f"><label>Desconto (R$)</label><input type="number" id="vdesc" value="0" min="0" step="0.01"/></div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="calcular()">Calcular ICMS Substituição Entrada Interestadual</button>
+
+  <div id="resultado" class="hidden">
+    <hr/>
+    <div class="sec">
+      <div class="stitle">resultado do cálculo</div>
+      <div id="rcards" class="rgrid"></div>
+      <table class="dtbl" id="dtbl"></table>
+      <div id="alertas"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tabela Anexo III – vigente a partir de 01/01/2024 (Decreto 35.807/2023)
+  const CARGAS = {
+    atacadista: {
+      '7':   {ce:2.96,  nne:5.50,  ss:7.25},
+      '972': {ce:2.82,  nne:10.05, ss:12.83},
+      '12':  {ce:5.08,  nne:9.42,  ss:12.42},
+      '20':  {ce:7.70,  nne:19.71, ss:21.00},
+      '25':  {ce:7.26,  nne:25.85, ss:33.00},
+      '28':  {ce:8.13,  nne:30.39, ss:37.80},
+    },
+    varejista: {
+      '7':   {ce:1.54,  nne:4.20,  ss:5.95},
+      '972': {ce:2.82,  nne:10.05, ss:12.83},
+      '12':  {ce:2.64,  nne:7.20,  ss:10.20},
+      '20':  {ce:5.71,  nne:12.46, ss:15.88},
+      '25':  {ce:7.26,  nne:25.85, ss:33.00},
+      '28':  {ce:8.13,  nne:30.39, ss:37.80},
+    }
+  };
+
+  // Adicionais Simples Nacional – art. 3º §2º
+  const ADD_SIMPLES = {ce:3, nne:6, ss:4};
+
+  // Adicionais importado Res. 13/2012 – art. 3º §3º
+  const ADD_IMP = {ce:0, nne:8, ss:3};
+
+  // FECOP – art. 3º §1º II
+  const FECOP_RATES = {ce:2.58, nne:3.00, ss:3.20};
+
+  function fmt(v){ return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function pct(v){ return v.toFixed(2)+'%'; }
+
+  function calcular(){
+    const tipo    = document.getElementById('tipo').value;
+    const origem  = document.getElementById('origem').value;
+    const merc    = document.getElementById('mercadoria').value;
+    const simples = document.getElementById('simples').value==='sim';      // remetente Simples → adicional
+    const destSimples = document.getElementById('dest_simples').value==='sim'; // destinatário Simples → MVA
+    const import_ = document.getElementById('importado').value==='sim';
+    const useFecop= document.getElementById('fecop').value==='sim';
+
+    const vProd   = +document.getElementById('vprod').value||0;
+    const vIPI    = +document.getElementById('vipi').value||0;
+    const vFrete  = +document.getElementById('vfrete').value||0;
+    const vSeg    = +document.getElementById('vseguro').value||0;
+    const vOut    = +document.getElementById('voutros').value||0;
+    const vDesc   = +document.getElementById('vdesc').value||0;
+    
+    // MVA definido pelo destinatário: 27% se Simples, 40% caso contrário
+    const mvaPct = destSimples ? 27 : 40;
+
+    // BASE DE CÁLCULO – art. 3º caput
+    const bcBruto = vProd + vIPI + vFrete + vSeg + vOut - vDesc;
+    const bc      = bcBruto * (1 + mvaPct/100);
+
+    // Carga líquida base – Anexo III
+    let cargaBase = CARGAS[tipo][merc][origem];
+
+    // Adicional Simples Nacional – art. 3º §2º (apenas se remetente for Simples)
+    let addSimples = 0;
+    if(simples) addSimples = ADD_SIMPLES[origem];
+
+    // Adicional importado – art. 3º §3º
+    let addImp = 0;
+    if(import_) addImp = ADD_IMP[origem];
+
+    const cargaTotal = cargaBase + addSimples + addImp;
+
+    // ICMS-ST = BC × carga total
+    const icmsST = bc * cargaTotal / 100;
+
+    // FECOP – art. 3º §1º II
+    const fecop = useFecop ? (bcBruto * FECOP_RATES[origem] / 100) : 0;
+
+    const totalComST = bcBruto + icmsST + fecop;
+
+    // Monta cards
+    const cards = document.getElementById('rcards');
+    cards.innerHTML = `
+      <div class="metric"><div class="ml">Base de cálculo (c/ MVA ${pct(mvaPct)})</div><div class="mv blue">${fmt(bc)}</div></div>
+      <div class="metric"><div class="ml">Carga líquida Anexo III</div><div class="mv">${pct(cargaBase)}</div></div>
+      <div class="metric"><div class="ml">Carga total aplicada</div><div class="mv">${pct(cargaTotal)}</div></div>
+      <div class="metric"><div class="ml">ICMS-ST a recolher</div><div class="mv red">${fmt(icmsST)}</div></div>
+      ${useFecop?`<div class="metric"><div class="ml">FECOP (DAE separado)</div><div class="mv">${fmt(fecop)}</div></div>`:''}
+      <div class="metric"><div class="ml">Total da nota c/ ST</div><div class="mv">${fmt(totalComST)}</div></div>
+    `;
+
+    // Tabela de detalhes
+    const tbl = document.getElementById('dtbl');
+    tbl.innerHTML = `
+      <tr><td class="muted">Valor dos produtos</td><td>${fmt(vProd)}</td></tr>
+      ${vIPI?`<tr><td class="muted">IPI</td><td>${fmt(vIPI)}</td></tr>`:''}
+      ${vFrete?`<tr><td class="muted">Frete</td><td>${fmt(vFrete)}</td></tr>`:''}
+      ${vSeg?`<tr><td class="muted">Seguro</td><td>${fmt(vSeg)}</td></tr>`:''}
+      ${vOut?`<tr><td class="muted">Outros encargos</td><td>${fmt(vOut)}</td></tr>`:''}
+      ${vDesc?`<tr><td class="muted">(–) Desconto</td><td>–${fmt(vDesc)}</td></tr>`:''}
+      <tr><td class="muted">Base de cálculo bruta (valor doc. fiscal)</td><td>${fmt(bcBruto)}</td></tr>
+      <tr><td class="muted">MVA aplicado (${pct(mvaPct)}) – destinatário ${destSimples?'Simples':'não Simples'}</td><td>+ ${fmt(bcBruto*mvaPct/100)}</td></tr>
+      <tr><td class="muted">Base de cálculo ST</td><td>${fmt(bc)}</td></tr>
+      <tr><td class="muted">Carga líquida Anexo III (${tipo}, ${merc==='972'?'9,72':merc}%, ${origem==='ce'?'CE/Exterior':origem==='nne'?'N/NE/CO/ES':'Sul/Sudeste'})</td><td>${pct(cargaBase)}</td></tr>
+      ${addSimples?`<tr><td class="muted">(+) Adicional Simples Nacional – art. 3º §2º (remetente Simples)</td><td>+${pct(addSimples)}</td></tr>`:''}
+      ${addImp?`<tr><td class="muted">(+) Adicional importado Res. 13/2012 – art. 3º §3º</td><td>+${pct(addImp)}</td></tr>`:''}
+      <tr><td class="muted">Carga total aplicada</td><td>${pct(cargaTotal)}</td></tr>
+      <tr><td>ICMS-ST (BC × ${pct(cargaTotal)})</td><td>${fmt(icmsST)}</td></tr>
+      ${useFecop?`<tr><td class="muted">FECOP sobre valor NF (${pct(FECOP_RATES[origem])} – DAE separado)</td><td>${fmt(fecop)}</td></tr>`:''}
+      <tr><td>Total da nota c/ ST${useFecop?' + FECOP':''}</td><td>${fmt(totalComST)}</td></tr>
+    `;
+
+    // Alertas
+    const al = document.getElementById('alertas');
+    al.innerHTML = '';
+
+    if(merc==='25'||merc==='28'){
+      al.innerHTML += `<div class="alert danger">Atenção: mercadorias sujeitas às alíquotas de 25% ou 28% estão EXCLUÍDAS do Decreto 32.900/2018 (art. 5º, incisos VII e VIII), exceto álcool com finalidade não combustível em embalagem ≤ 1.000ml. Verifique o enquadramento antes de emitir.</div>`;
+    }
+    if(merc==='20'){
+      al.innerHTML += `<div class="alert info">A alíquota geral de 20% é a vigente para eletros e móveis desde 01/01/2024 (Decreto 35.807/2023). Redação anterior previa 18%.</div>`;
+    }
+    if(simples){
+      al.innerHTML += `<div class="alert warn">Remetente optante pelo Simples Nacional: percentual adicional de ${ADD_SIMPLES[origem]}% incluído na carga, conforme art. 3º §2º.</div>`;
+    }
+    if(destSimples){
+      al.innerHTML += `<div class="alert info">Destinatário optante pelo Simples Nacional: MVA reduzido de 27% aplicado.</div>`;
+    } else {
+      al.innerHTML += `<div class="alert info">Destinatário NÃO optante pelo Simples: MVA padrão de 40% aplicado.</div>`;
+    }
+    if(import_){
+      al.innerHTML += `<div class="alert warn">Produto importado com alíquota interestadual de 4% (Res. Senado 13/2012): adicional de ${ADD_IMP[origem]}% incluído na carga, conforme art. 3º §3º.</div>`;
+    }
+    if(useFecop){
+      al.innerHTML += `<div class="alert info">FECOP de ${pct(FECOP_RATES[origem])} deve ser recolhido em DAE separado, conforme art. 3º §1º, inciso II.</div>`;
+    }
+    al.innerHTML += `<div class="alert info">Fundamento legal: Decreto nº 32.900/2018 – CE. Cargas do Anexo III vigentes a partir de 01/01/2024 (Decreto 35.807/2023).</div>`;
+
+    document.getElementById('resultado').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>
