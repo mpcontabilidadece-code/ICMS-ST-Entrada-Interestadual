@@ -333,13 +333,13 @@
 <body>
 <div class="w">
   <div class="sec">
-    <div class="stitle">dados da nota fiscal</div>
+    <div class="stitle">informações complementares</div>
     <div class="g3">
       <div class="f">
-        <label>Tipo de contribuinte (destinatário CE)</label>
+        <label>Tipo de contribuinte</label>
         <select id="tipo">
-          <option value="atacadista">Atacadista – Anexo I</option>
-          <option value="varejista">Varejista – Anexo II</option>
+          <option value="atacadista">Atacadista</option>
+          <option value="varejista">Varejista</option>
         </select>
       </div>
       <div class="f">
@@ -364,6 +364,14 @@
     </div>
     <div class="g3">
       <div class="f">
+        <label>Alíquota interestadual (%)</label>
+        <select id="alq_inter">
+          <option value="12">12%</option>
+          <option value="7">7%</option>
+          <option value="4">4%</option>
+        </select>
+      </div>
+      <div class="f">
         <label>Remetente é Simples Nacional?</label>
         <select id="simples">
           <option value="nao">Não</option>
@@ -373,15 +381,8 @@
       <div class="f">
         <label>Destinatário é Simples Nacional?</label>
         <select id="dest_simples">
-          <option value="nao" selected>Não (MVA 40%)</option>
-          <option value="sim">Sim (MVA 27%)</option>
-        </select>
-      </div>
-      <div class="f">
-        <label>Produto importado (Res. Senado 13/2012)?</label>
-        <select id="importado">
-          <option value="nao">Não</option>
-          <option value="sim">Sim – alíquota 4%</option>
+          <option value="nao" selected>Não</option>
+          <option value="sim">Sim</option>
         </select>
       </div>
     </div>
@@ -390,11 +391,14 @@
         <label>FECOP aplicável?</label>
         <select id="fecop">
           <option value="nao">Não</option>
-          <option value="sim">Sim (arts. eletrônicos, móveis, etc.)</option>
+          <option value="sim">Sim</option>
         </select>
       </div>
-      <!-- espaçador apenas para manter alinhamento -->
-      <div></div>
+      <!-- Informação fixa: alíquota intraestadual CE sempre 20% -->
+      <div class="f">
+        <label>Alíquota interna - CE</label>
+        <input type="text" value="20%" readonly disabled style="background:#f1f5f9; color:#0f172a; font-weight:500;">
+      </div>
       <div></div>
     </div>
   </div>
@@ -413,7 +417,7 @@
     </div>
   </div>
 
-  <button class="btn" onclick="calcular()">Calcular ICMS Substituição Entrada Interestadual</button>
+  <button class="btn" onclick="calcular()">Calcular</button>
 
   <div id="resultado" class="hidden">
     <hr/>
@@ -464,9 +468,17 @@
     const origem  = document.getElementById('origem').value;
     const merc    = document.getElementById('mercadoria').value;
     const simples = document.getElementById('simples').value==='sim';      // remetente Simples → adicional
-    const destSimples = document.getElementById('dest_simples').value==='sim'; // destinatário Simples → MVA
-    const import_ = document.getElementById('importado').value==='sim';
+    const destSimples = document.getElementById('dest_simples').value==='sim'; // destinatário Simples → MVA nominal
     const useFecop= document.getElementById('fecop').value==='sim';
+
+    // Alíquota interestadual (selecionada pelo usuário)
+    const alqInterStr = document.getElementById('alq_inter').value;
+    const alqInter = parseFloat(alqInterStr) / 100;
+    // Alíquota intraestadual CE SEMPRE 20% (fixa)
+    const alqIntra = 0.20;
+
+    // Determina se é produto importado (alíquota interestadual 4%)
+    const import_ = (alqInterStr === '4');
 
     const vProd   = +document.getElementById('vprod').value||0;
     const vIPI    = +document.getElementById('vipi').value||0;
@@ -474,9 +486,23 @@
     const vSeg    = +document.getElementById('vseguro').value||0;
     const vOut    = +document.getElementById('voutros').value||0;
     const vDesc   = +document.getElementById('vdesc').value||0;
-    
-    // MVA definido pelo destinatário: 27% se Simples, 40% caso contrário
-    const mvaPct = destSimples ? 27 : 40;
+
+    // ── MVA ──────────────────────────────────────────────────────────────────
+    // Se destinatário É Simples Nacional → MVA nominal de 27%
+    // Se destinatário NÃO é Simples Nacional → aplica fórmula do MVA Ajustado
+    let mvaPct;
+    let mvaNominal = 40;         // base do MVA original para não-Simples
+    let mvaAjustadoDetalhes = null;
+
+    if(destSimples){
+      mvaPct = 27;
+    } else {
+      const mvaOrig  = mvaNominal / 100;
+      // Fórmula MVA Ajustado com alíquota intra fixa 20%
+      const mvaAjustado = ((1 + mvaOrig) * (1 - alqInter) / (1 - alqIntra)) - 1;
+      mvaPct = mvaAjustado * 100;
+      mvaAjustadoDetalhes = { alqInter: alqInter*100, alqIntra: alqIntra*100, mvaOrig: mvaNominal, mvaAjustado: mvaPct };
+    }
 
     // BASE DE CÁLCULO – art. 3º caput
     const bcBruto = vProd + vIPI + vFrete + vSeg + vOut - vDesc;
@@ -489,7 +515,7 @@
     let addSimples = 0;
     if(simples) addSimples = ADD_SIMPLES[origem];
 
-    // Adicional importado – art. 3º §3º
+    // Adicional importado – art. 3º §3º (se alíquota interestadual = 4%)
     let addImp = 0;
     if(import_) addImp = ADD_IMP[origem];
 
@@ -502,6 +528,10 @@
     const fecop = useFecop ? (bcBruto * FECOP_RATES[origem] / 100) : 0;
 
     const totalComST = bcBruto + icmsST + fecop;
+
+    const mvaLabel = mvaAjustadoDetalhes
+      ? `MVA Ajustado (orig. ${pct(mvaAjustadoDetalhes.mvaOrig)}, inter. ${pct(mvaAjustadoDetalhes.alqInter)}, intra. ${pct(mvaAjustadoDetalhes.alqIntra)})`
+      : `MVA Nominal Simples Nacional`;
 
     // Monta cards
     const cards = document.getElementById('rcards');
@@ -516,6 +546,9 @@
 
     // Tabela de detalhes
     const tbl = document.getElementById('dtbl');
+    const mvaRow = mvaAjustadoDetalhes
+      ? `<tr><td class="muted">MVA Ajustado aplicado – fórmula: [(1 + ${pct(mvaAjustadoDetalhes.mvaOrig)}) × (1 − ${pct(mvaAjustadoDetalhes.alqInter)}) / (1 − ${pct(mvaAjustadoDetalhes.alqIntra)})] − 1</td><td>${pct(mvaPct)}</td></tr>`
+      : `<tr><td class="muted">MVA Nominal (destinatário Simples Nacional)</td><td>${pct(mvaPct)}</td></tr>`;
     tbl.innerHTML = `
       <tr><td class="muted">Valor dos produtos</td><td>${fmt(vProd)}</td></tr>
       ${vIPI?`<tr><td class="muted">IPI</td><td>${fmt(vIPI)}</td></tr>`:''}
@@ -524,8 +557,9 @@
       ${vOut?`<tr><td class="muted">Outros encargos</td><td>${fmt(vOut)}</td></tr>`:''}
       ${vDesc?`<tr><td class="muted">(–) Desconto</td><td>–${fmt(vDesc)}</td></tr>`:''}
       <tr><td class="muted">Base de cálculo bruta (valor doc. fiscal)</td><td>${fmt(bcBruto)}</td></tr>
-      <tr><td class="muted">MVA aplicado (${pct(mvaPct)}) – destinatário ${destSimples?'Simples':'não Simples'}</td><td>+ ${fmt(bcBruto*mvaPct/100)}</td></tr>
-      <tr><td class="muted">Base de cálculo ST</td><td>${fmt(bc)}</td></tr>
+      ${mvaRow}
+      <tr><td class="muted">Incremento MVA sobre base bruta</td><td>+ ${fmt(bcBruto*mvaPct/100)}</td></tr>
+      <tr><td class="muted">Base de cálculo ST (c/ MVA)</td><td>${fmt(bc)}</td></tr>
       <tr><td class="muted">Carga líquida Anexo III (${tipo}, ${merc==='972'?'9,72':merc}%, ${origem==='ce'?'CE/Exterior':origem==='nne'?'N/NE/CO/ES':'Sul/Sudeste'})</td><td>${pct(cargaBase)}</td></tr>
       ${addSimples?`<tr><td class="muted">(+) Adicional Simples Nacional – art. 3º §2º (remetente Simples)</td><td>+${pct(addSimples)}</td></tr>`:''}
       ${addImp?`<tr><td class="muted">(+) Adicional importado Res. 13/2012 – art. 3º §3º</td><td>+${pct(addImp)}</td></tr>`:''}
@@ -549,9 +583,10 @@
       al.innerHTML += `<div class="alert warn">Remetente optante pelo Simples Nacional: percentual adicional de ${ADD_SIMPLES[origem]}% incluído na carga, conforme art. 3º §2º.</div>`;
     }
     if(destSimples){
-      al.innerHTML += `<div class="alert info">Destinatário optante pelo Simples Nacional: MVA reduzido de 27% aplicado.</div>`;
+      al.innerHTML += `<div class="alert info">Destinatário optante pelo Simples Nacional: MVA nominal de 27% aplicado.</div>`;
     } else {
-      al.innerHTML += `<div class="alert info">Destinatário NÃO optante pelo Simples: MVA padrão de 40% aplicado.</div>`;
+      const d = mvaAjustadoDetalhes;
+      al.innerHTML += `<div class="alert warn">Destinatário NÃO optante pelo Simples Nacional: aplicado <strong>MVA Ajustado de ${pct(mvaPct)}</strong> — calculado pela fórmula [(1 + ${pct(d.mvaOrig)}) × (1 − ${pct(d.alqInter)}) / (1 − ${pct(d.alqIntra)})] − 1, com MVA original de ${pct(d.mvaOrig)}, alíquota interestadual de ${pct(d.alqInter)} e alíquota intraestadual de ${pct(d.alqIntra)}.</div>`;
     }
     if(import_){
       al.innerHTML += `<div class="alert warn">Produto importado com alíquota interestadual de 4% (Res. Senado 13/2012): adicional de ${ADD_IMP[origem]}% incluído na carga, conforme art. 3º §3º.</div>`;
